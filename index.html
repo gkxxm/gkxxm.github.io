@@ -118,6 +118,8 @@ body.cur.moved #cursor{display:block}
           파일 이름 = 제목 (앞에 01_ 처럼 번호를 붙이면 그 순서대로, 번호는 화면에 안 보임)
    메모:  memo.txt  (한 줄에 하나씩, 링크는 [보일 글자](주소) 형식) */
 const REPO={owner:'gkxxm',repo:'gkxxm.github.io',branch:'main'};
+/* 옵션: 연도 폴더 안의 폴더 이름이 곧 옵션. 새 폴더를 만들면 새 옵션이 자동으로 생김.
+   아래 순서는 섞어서 보여줄 때의 순서일 뿐이고, 여기 없는 옵션은 뒤에 이름순으로 붙음 */
 const TYPES=['nomal','full','ground'];
 let works=[],years=[],MEMO_TEXT='';
 const $=s=>document.querySelector(s);
@@ -134,16 +136,20 @@ async function listFiles(){
 function toWorks(paths){
   const items=[];
   paths.forEach(p=>{
-    const m=p.match(/^works\/(\d{4})\/([^/]+)\/([^/]+)$/);if(!m||!IMG.test(m[3]))return;
-    const type=m[2].toLowerCase();if(!TYPES.includes(type))return;
-    const name=m[3].replace(IMG,''),title=name.replace(/^\d+[_\-.\s]+/,'');
-    items.push({year:+m[1],type,name,title,src:'works/'+m[1]+'/'+encodeURIComponent(m[2])+'/'+encodeURIComponent(m[3])});
+    /* works/연도/옵션/[분류]/파일 — 분류 폴더(commission · outsourcing 등)에 넣으면 그 이름이 제목,
+       옵션 폴더에 바로 넣으면 파일 이름이 제목 */
+    const m=p.match(/^works\/(\d{4})\/([^/]+)\/(?:([^/]+)\/)?([^/]+)$/);if(!m||!IMG.test(m[4]))return;
+    const type=m[2].trim(),cat=(m[3]||'').trim();if(!type||type.startsWith('.')||cat.startsWith('.'))return;
+    const file=m[4].replace(IMG,''),name=(cat?cat+'/':'')+file;
+    const title=cat?cat.toUpperCase():file.replace(/^\d+[_\-.\s]+/,'');
+    items.push({year:+m[1],type,name,title,src:'works/'+m[1]+'/'+encodeURIComponent(m[2])+'/'+(cat?encodeURIComponent(m[3])+'/':'')+encodeURIComponent(m[4])});
   });
   const nat=(a,b)=>a.localeCompare(b,'ko',{numeric:true});
   /* 같은 연도 안에서는 옵션별로 번갈아 섞어서 배치 */
   const out=[];
   [...new Set(items.map(x=>x.year))].sort((a,b)=>b-a).forEach(y=>{
-    const g=TYPES.map(t=>items.filter(x=>x.year===y&&x.type===t).sort((a,b)=>nat(a.name,b.name)));
+    const ts=[...new Set(items.map(x=>x.type))].sort((p,q)=>{const i=TYPES.indexOf(p.toLowerCase()),j=TYPES.indexOf(q.toLowerCase());return (i<0?99:i)-(j<0?99:j)||nat(p,q)});
+    const g=ts.map(t=>items.filter(x=>x.year===y&&x.type===t).sort((a,b)=>nat(a.name,b.name)));
     for(let i=0;g.some(q=>i<q.length);i++)g.forEach(q=>q[i]&&out.push(q[i]));
   });
   return out;
