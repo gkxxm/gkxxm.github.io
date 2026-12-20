@@ -48,13 +48,13 @@ body.cur.moved #cursor{display:block}
 
 /* ===== 메인: 가운데 그림 크게 + 양옆은 얇은 띠 ===== */
 #stage{position:fixed;left:0;right:0;top:34vh;bottom:8vh;user-select:none;-webkit-user-select:none;touch-action:none}
-.it{position:absolute;top:0;height:100%;overflow:hidden;background:var(--ph);transition:left .75s cubic-bezier(.6,0,.2,1),width .75s cubic-bezier(.6,0,.2,1),opacity .5s}
+.it{position:absolute;top:0;height:100%;overflow:hidden;background:var(--ph);transition:left .75s cubic-bezier(.6,0,.2,1),width .75s cubic-bezier(.6,0,.2,1),top .75s cubic-bezier(.6,0,.2,1),height .75s cubic-bezier(.6,0,.2,1),opacity .5s}
 .it img{position:absolute;left:50%;top:0;height:100%;width:auto;min-width:100%;transform:translateX(-50%);object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 #stage.snap .it,#stage.snap~#info,#stage.snap~#info *{transition:none!important}
 #stage.intro .it{opacity:0}
 .it.off{visibility:hidden}
 /* 그림 위 정보줄: 연도(왼쪽) · 제목(가운데) · 옵션(오른쪽) */
-#info{position:fixed;z-index:50;top:calc(34vh - 32px);height:16px;display:flex;align-items:flex-end;font-size:var(--fs);line-height:1.1;transition:left .75s cubic-bezier(.6,0,.2,1),width .75s cubic-bezier(.6,0,.2,1)}
+#info{position:fixed;z-index:50;top:calc(34vh - 32px);height:16px;display:flex;align-items:flex-end;font-size:var(--fs);line-height:1.1;transition:left .75s cubic-bezier(.6,0,.2,1),width .75s cubic-bezier(.6,0,.2,1),top .75s cubic-bezier(.6,0,.2,1)}
 #years{position:relative;display:flex;gap:30px;flex:0 0 auto}
 .yb{font-size:var(--fs);line-height:1.1;color:var(--sub);transition:color .2s}
 .yb:hover,.yb.on{color:var(--ink)}
@@ -214,7 +214,10 @@ function dims(){
   return {W,H,mob,S:mob?Math.max(16,W*.042):Math.max(24,W*.026),g:mob?3:Math.max(4,W*.0035),G:mob?32:Math.max(110,W*.13),max:mob?W*.72:W*.62,min:H*.5};
 }
 const work=i=>works[((i%N)+N)%N];
-function activeW(w,d){return Math.round(Math.min(d.max,Math.max(d.min,d.H*w.w/w.h)))}
+/* 가운데 그림 크기: 잘리지 않게 원래 비율 그대로.
+   높이는 영역 높이에 맞추되, 너무 넓은 그림은 최대 폭에 맞추고 높이를 줄임 */
+function activeSize(w,d){const r=w.w/w.h;let aw=d.H*r,ah=d.H;if(aw>d.max){aw=d.max;ah=aw/r}return [Math.round(aw),Math.round(ah)]}
+function activeW(w,d){return activeSize(w,d)[0]}
 function build(){
   stage.innerHTML='';items=[];N=works.length;
   if(!N){stage.innerHTML='<p class="none">작품을 불러오는 중이거나, 아직 올린 그림이 없어요.</p>';info.style.display='none';return}
@@ -232,17 +235,22 @@ function build(){
 }
 function layout(){
   if(!N)return;
-  const d=dims(),w=work(a),aw=activeW(w,d),al=(d.W-aw)/2;
+  const d=dims(),w=work(a),[aw,ah]=activeSize(w,d),al=(d.W-aw)/2,at=(d.H-ah)/2;
+  /* 양옆 띠 위치는 '가장 넓은 그림'이 가운데 올 때 기준으로 고정.
+     좁은 그림은 그 자리 한가운데에 놓이고, 띠는 움직이지 않음 */
+  const sw=Math.max(...works.map(x=>activeW(x,d))),sl=(d.W-sw)/2;
   items.forEach((el,i)=>{
     const k=i-a;let l,wd;
+    el.style.top=k===0?at+'px':'';el.style.height=k===0?ah+'px':'';
     if(k===0){l=al;wd=aw}
-    else if(k>0){l=al+aw+d.G+(k-1)*(d.S+d.g);wd=d.S}
-    else{l=al-d.G-d.S+(k+1)*(d.S+d.g);wd=d.S}
+    else if(k>0){l=sl+sw+d.G+(k-1)*(d.S+d.g);wd=d.S}
+    else{l=sl-d.G-d.S+(k+1)*(d.S+d.g);wd=d.S}
     el.style.left=l+'px';el.style.width=wd+'px';
   });
   /* 정보줄은 가운데 그림 폭에 맞춤 (좁은 세로 그림이면 최소 폭 확보) */
   const iw=Math.min(d.W-40,Math.max(aw,d.mob?d.W-40:560));
   info.style.left=(d.W-iw)/2+'px';info.style.width=iw+'px';
+  info.style.top=(stage.offsetTop+at-(d.mob?28:32))+'px';
   setYear(w.year);
 }
 function setText(){
