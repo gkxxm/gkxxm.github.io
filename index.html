@@ -69,7 +69,7 @@ body.cur.moved #cursor{display:block}
 #lb::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:0;transition:opacity .7s cubic-bezier(.65,0,.25,1)}
 #lb.bg::before{opacity:1}
 #lb.open{display:block}
-#lb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s}
+#lb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
 #lb.show img{opacity:1}
 #flyer{position:fixed;z-index:90;object-fit:cover;pointer-events:none}
 .none{position:absolute;left:var(--px);top:0;font-size:var(--fs)}
@@ -290,30 +290,39 @@ const EASE='cubic-bezier(.65,0,.25,1)',DUR=700;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let lbBusy=false;
 function fullRect(w){const s=Math.min(innerWidth/w.w,innerHeight/w.h),tw=w.w*s,th=w.h*s;return{left:(innerWidth-tw)/2,top:(innerHeight-th)/2,width:tw,height:th}}
-function fly(src,from,to,done){
-  const im=document.createElement('img');im.id='flyer';im.src=src;document.body.appendChild(im);
+/* 깜빡임 방지: 날아갈 그림을 미리 다 그려 둔(decode) 뒤에 원래 그림을 숨기고,
+   도착하면 큰 그림을 '즉시' 보이게 한 다음 두 프레임 뒤에 날아온 그림을 치움 */
+async function fly(src,from,to,start,done){
+  const im=new Image();im.id='flyer';im.src=src;
+  try{await im.decode()}catch(e){}
   const f=r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-  Object.assign(im.style,f(from));
-  const an=im.animate([f(from),f(to)],{duration:DUR,easing:EASE,fill:'forwards'});
-  an.onfinish=()=>{done();requestAnimationFrame(()=>im.remove())};
+  Object.assign(im.style,f(from));document.body.appendChild(im);
+  requestAnimationFrame(()=>{
+    start&&start();
+    const an=im.animate([f(from),f(to)],{duration:DUR,easing:EASE,fill:'forwards'});
+    an.onfinish=()=>{done();requestAnimationFrame(()=>requestAnimationFrame(()=>im.remove()))};
+  });
 }
 function openLB(){
   if(lbBusy||lbOpen())return;
   const el=items[a],w=work(a);
-  lbImg.src=w.src;lb.classList.add('open');
+  lbImg.style.transition='none';lbImg.src=w.src;lb.classList.add('open');
   if(reduce){lb.classList.add('show','bg');return}
-  lbBusy=true;lb.classList.add('trans');el.classList.add('off');
-  void lb.offsetWidth;lb.classList.add('bg');
-  fly(w.src,el.getBoundingClientRect(),fullRect(w),()=>{lb.classList.remove('trans');lb.classList.add('show');el.classList.remove('off');lbBusy=false});
+  lbBusy=true;lb.classList.add('trans');
+  fly(w.src,el.getBoundingClientRect(),fullRect(w),
+    ()=>{el.classList.add('off');lb.classList.add('bg')},
+    ()=>{lb.classList.remove('trans');lb.classList.add('show');el.classList.remove('off');lbBusy=false});
 }
 function closeLB(){
   if(lbBusy||!lbOpen())return;
   const el=items[a],w=work(a);
   if(reduce){lb.classList.remove('open','show','bg');return}
-  lbBusy=true;lb.classList.remove('show','bg');lb.classList.add('trans');el.classList.add('off');
-  fly(w.src,fullRect(w),el.getBoundingClientRect(),()=>{lb.classList.remove('open','trans');el.classList.remove('off');lbBusy=false});
+  lbBusy=true;
+  fly(w.src,fullRect(w),el.getBoundingClientRect(),
+    ()=>{lbImg.style.transition='none';lb.classList.remove('show','bg');lb.classList.add('trans');el.classList.add('off')},
+    ()=>{el.classList.remove('off');lb.classList.remove('open','trans');lbBusy=false});
 }
-function stepLB(n){go(a+n);lbImg.style.opacity=0;setTimeout(()=>{lbImg.src=work(a).src;lbImg.style.opacity=''},180)}
+function stepLB(n){go(a+n);lbImg.style.transition='opacity .2s';lbImg.style.opacity=0;setTimeout(()=>{const src=work(a).src,im=new Image();im.src=src;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{lbImg.src=src;lbImg.style.opacity=''})},200)}
 lb.addEventListener('click',closeLB);
 lb.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-lastStep<400)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)>20){stepLB(d>0?1:-1);lastStep=now}},{passive:false});
 addEventListener('keydown',e=>{
