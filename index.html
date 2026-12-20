@@ -7,7 +7,7 @@
 <!-- 전체 폰트: neue-haas-grotesk-text (고객 Adobe Fonts 웹 프로젝트) / 한글은 Pretendard -->
 <link rel="stylesheet" href="https://use.typekit.net/rpe5amr.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<script>try{const t=localStorage.getItem('gk-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* 기본은 항상 다크모드. 동그라미로 바꾼 모드는 그 창을 닫기 전까지만 유지 */try{localStorage.removeItem('gk-theme');const t=sessionStorage.getItem('gk-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* 기본은 다크모드(#191919). 로고 아래 동그라미로 전환 */
 :root{--bg:#191919;--ink:#f2f2f2;--text:#8d8d8d;--sub:#4b4b4b;--ph:#262626;--px:56px;--top:46px;--fs:12px}
@@ -153,7 +153,7 @@ const size=src=>new Promise(res=>{const im=new Image();im.onload=()=>res([im.nat
 /* ===== 다크모드 ===== */
 $('#mode').onclick=()=>{
   const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';
-  r.dataset.theme=t;try{localStorage.setItem('gk-theme',t)}catch(e){}
+  r.dataset.theme=t;try{sessionStorage.setItem('gk-theme',t)}catch(e){}
   placeTri();
 };
 
