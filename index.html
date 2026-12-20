@@ -10,7 +10,7 @@
 <script>try{const t=localStorage.getItem('gk-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* 기본은 다크모드(#191919). 로고 아래 동그라미로 전환 */
-:root{--bg:#191919;--ink:#f2f2f2;--text:#8d8d8d;--sub:#4b4b4b;--ph:#262626;--px:56px;--top:46px;--fs:18px}
+:root{--bg:#191919;--ink:#f2f2f2;--text:#8d8d8d;--sub:#4b4b4b;--ph:#262626;--px:56px;--top:46px;--fs:12px}
 :root[data-theme=light]{--bg:#ffffff;--ink:#1e1e1e;--text:#b5b5b5;--sub:#dcdcdc;--ph:#f0f0f0}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:neue-haas-grotesk-text,"Neue Haas Grotesk Text Pro","Helvetica Neue",Helvetica,Arial,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;transition:background .5s ease,color .5s ease}
@@ -21,19 +21,14 @@ ul{list-style:none}
 
 /* 커서와 커서 옆 정보: 흰색 + exclusion → 어떤 그림 위에서도 보임 */
 @media (hover:hover) and (pointer:fine){body.cur,body.cur *{cursor:none!important}}
-#cursor,#tip{position:fixed;left:0;top:0;z-index:999;pointer-events:none;mix-blend-mode:exclusion;color:#fff}
+#cursor{position:fixed;left:0;top:0;z-index:999;pointer-events:none;mix-blend-mode:exclusion;color:#fff}
 #cursor{display:none}
 body.cur.moved #cursor{display:block}
-#cursor::before,#cursor::after{content:"";position:absolute;background:#fff}
-#cursor::before{width:18px;height:1.5px;left:-9px;top:-.75px}
-#cursor::after{width:1.5px;height:18px;left:-.75px;top:-9px}
-#tip{display:none;font-size:15px;line-height:1.25;white-space:nowrap}
-#tip span{display:block;text-transform:uppercase}
-#tip.show{display:block}
+#cursor::before{content:"";position:absolute;left:-11px;top:-11px;width:22px;height:22px;border:1px solid #fff;border-radius:50%;box-sizing:border-box}
 
 /* 로고 + 다크모드 동그라미 */
-#logo{position:fixed;z-index:60;left:var(--px);top:var(--top);font-size:var(--fs);line-height:1.1;font-weight:700;color:var(--ink);transition:color .5s}
-#mode{position:fixed;z-index:60;left:var(--px);top:calc(var(--top) + 32px);width:15px;height:15px;border-radius:50%;background:var(--ink);transition:background .5s,transform .3s}
+#logo{position:fixed;z-index:60;left:var(--px);top:var(--top);font-size:var(--fs);line-height:1.1;font-weight:400;color:var(--ink);transition:color .5s}
+#mode{position:fixed;z-index:60;left:var(--px);top:calc(var(--top) + 26px);width:12px;height:12px;border-radius:50%;background:var(--ink);transition:background .5s,transform .3s}
 #mode:hover{transform:scale(1.15)}
 
 /* CONTACT · COMMISSION · MEMO */
@@ -43,11 +38,11 @@ body.cur.moved #cursor{display:block}
 .ng:hover .nl,.ng.open .nl{color:var(--ink)}
 .pl{display:inline-block;margin-left:6px;transition:transform .25s}
 .ng:hover .pl,.ng.open .pl{transform:rotate(45deg)}
-.sub{position:absolute;left:0;top:100%;padding-top:18px;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s,transform .25s}
+.sub{position:absolute;left:auto;right:0;top:100%;padding-top:16px;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:10px;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s,transform .25s}
 .ng:hover .sub,.ng.open .sub{opacity:1;transform:none;pointer-events:auto}
 .sub a{display:block;font-size:var(--fs);line-height:1.1;color:var(--text);white-space:nowrap;transition:color .15s}
 .sub a:hover{color:var(--ink)}
-#memoBody{left:auto;right:0;width:300px;gap:0;font-size:15px;line-height:1.7;white-space:normal}
+#memoBody{left:auto;right:0;width:260px;gap:0;font-size:var(--fs);line-height:1.7;white-space:normal}
 #memoBody p{margin:0}
 #memoBody a{display:inline;font-size:inherit;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 
@@ -59,41 +54,40 @@ body.cur.moved #cursor{display:block}
 #stage.intro .it{opacity:0}
 .it.off{visibility:hidden}
 /* 그림 위 정보줄: 연도(왼쪽) · 제목(가운데) · 옵션(오른쪽) */
-#info{position:fixed;z-index:50;top:calc(34vh - 40px);height:22px;display:flex;align-items:flex-end;font-size:var(--fs);line-height:1.1;transition:left .75s cubic-bezier(.6,0,.2,1),width .75s cubic-bezier(.6,0,.2,1)}
+#info{position:fixed;z-index:50;top:calc(34vh - 32px);height:16px;display:flex;align-items:flex-end;font-size:var(--fs);line-height:1.1;transition:left .75s cubic-bezier(.6,0,.2,1),width .75s cubic-bezier(.6,0,.2,1)}
 #years{position:relative;display:flex;gap:30px;flex:0 0 auto}
 .yb{font-size:var(--fs);line-height:1.1;color:var(--sub);transition:color .2s}
 .yb:hover,.yb.on{color:var(--ink)}
-#tri{position:absolute;left:0;top:0;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-right:6px solid var(--ink);transition:transform .35s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+#tri{position:absolute;left:0;top:0;width:6px;height:6px;border-radius:50%;background:var(--ink);transition:transform .35s cubic-bezier(.2,.7,.2,1);pointer-events:none}
 #title,#type{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s}
 #title{flex:1 1 auto;text-align:center;padding:0 20px}
 #type{flex:0 0 auto;text-transform:uppercase}
 #info.fade #title,#info.fade #type{opacity:0}
 
 /* ===== 크게 보기: 화면 가득 ===== */
-#lb{position:fixed;inset:0;z-index:80;background:var(--bg);display:none}
+#lb{position:fixed;inset:0;z-index:80;display:none}
+#lb::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:0;transition:opacity .7s cubic-bezier(.65,0,.25,1)}
+#lb.bg::before{opacity:1}
 #lb.open{display:block}
 #lb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s}
 #lb.show img{opacity:1}
-#lb.trans{background:transparent}
 #flyer{position:fixed;z-index:90;object-fit:cover;pointer-events:none}
-.none{position:absolute;left:var(--px);top:0;font-size:15px}
+.none{position:absolute;left:var(--px);top:0;font-size:var(--fs)}
 
 @media (max-width:760px){
-  :root{--px:20px;--top:22px;--fs:14px}
+  :root{--px:20px;--top:22px;--fs:12px}
   #nav{gap:20px}
   #mode{top:calc(var(--top) + 26px);width:12px;height:12px}
-  #memoBody{width:min(260px,82vw);font-size:13px}
+  #memoBody{width:min(240px,82vw)}
   #stage{top:30vh;bottom:14vh}
-  #info{top:calc(30vh - 34px)}
+  #info{top:calc(30vh - 28px)}
   #years{gap:14px}
   #title{padding:0 10px}
-  #tip{display:none!important}
 }
 </style>
 </head>
 <body>
 <div id="cursor"></div>
-<div id="tip"><b></b><span></span></div>
 
 <button id="logo">GKXXM</button>
 <button id="mode" aria-label="다크모드 전환"></button>
@@ -197,7 +191,7 @@ function setYear(y){
 }
 function placeTri(){
   const b=document.querySelector('.yb.on'),tri=$('#tri');if(!b)return;
-  tri.style.transform=`translate(${b.offsetLeft+b.offsetWidth+7}px,${b.offsetTop+b.offsetHeight/2-4}px)`;
+  tri.style.transform=`translate(${b.offsetLeft+b.offsetWidth+6}px,${b.offsetTop+b.offsetHeight/2-3}px)`;
 }
 function jumpYear(y){
   const i=works.findIndex(w=>w.year===y);if(i<0)return;
@@ -211,7 +205,7 @@ const stage=$('#stage'),info=$('#info');
 let N=0,a=0,items=[],settle;
 function dims(){
   const W=innerWidth,H=stage.clientHeight,mob=W<=760;
-  return {W,H,mob,S:mob?Math.max(22,W*.06):Math.max(36,W*.039),g:mob?6:Math.max(8,W*.0065),G:mob?14:Math.max(44,W*.058),max:mob?W*.72:W*.62,min:H*.5};
+  return {W,H,mob,S:mob?Math.max(16,W*.042):Math.max(24,W*.026),g:mob?3:Math.max(4,W*.0035),G:mob?32:Math.max(110,W*.13),max:mob?W*.72:W*.62,min:H*.5};
 }
 const work=i=>works[((i%N)+N)%N];
 function activeW(w,d){return Math.round(Math.min(d.max,Math.max(d.min,d.H*w.w/w.h)))}
@@ -280,21 +274,13 @@ stage.addEventListener('pointerup',e=>{
 stage.addEventListener('pointercancel',()=>down=null);
 
 /* ===== 커서 + 커서 옆 정보 ===== */
-const cursor=$('#cursor'),tip=$('#tip');
+const cursor=$('#cursor');
 if(matchMedia('(hover:hover) and (pointer:fine)').matches){
   document.body.classList.add('cur');
   addEventListener('mousemove',e=>{
     document.body.classList.add('moved');cursor.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
-    const it=!lbOpen()&&e.target.closest&&e.target.closest('.it');
-    if(it){
-      const w=work(+it.dataset.i);
-      tip.querySelector('b').textContent=w.title+', '+w.year;tip.querySelector('span').textContent=w.type;
-      tip.classList.add('show');
-      const right=e.clientX+240<innerWidth;
-      tip.style.transform=`translate(${right?e.clientX+16:e.clientX-16-tip.offsetWidth}px,${e.clientY+16}px)`;
-    }else tip.classList.remove('show');
   });
-  document.addEventListener('mouseleave',()=>tip.classList.remove('show'));
+
 }
 
 /* ===== 크게 보기: 누른 그림이 화면 가득 커짐 ===== */
@@ -313,17 +299,18 @@ function fly(src,from,to,done){
 }
 function openLB(){
   if(lbBusy||lbOpen())return;
-  const el=items[a],w=work(a);tip.classList.remove('show');
+  const el=items[a],w=work(a);
   lbImg.src=w.src;lb.classList.add('open');
-  if(reduce){lb.classList.add('show');return}
+  if(reduce){lb.classList.add('show','bg');return}
   lbBusy=true;lb.classList.add('trans');el.classList.add('off');
+  void lb.offsetWidth;lb.classList.add('bg');
   fly(w.src,el.getBoundingClientRect(),fullRect(w),()=>{lb.classList.remove('trans');lb.classList.add('show');el.classList.remove('off');lbBusy=false});
 }
 function closeLB(){
   if(lbBusy||!lbOpen())return;
   const el=items[a],w=work(a);
-  if(reduce){lb.classList.remove('open','show');return}
-  lbBusy=true;lb.classList.remove('show');lb.classList.add('trans');el.classList.add('off');
+  if(reduce){lb.classList.remove('open','show','bg');return}
+  lbBusy=true;lb.classList.remove('show','bg');lb.classList.add('trans');el.classList.add('off');
   fly(w.src,fullRect(w),el.getBoundingClientRect(),()=>{lb.classList.remove('open','trans');el.classList.remove('off');lbBusy=false});
 }
 function stepLB(n){go(a+n);lbImg.style.opacity=0;setTimeout(()=>{lbImg.src=work(a).src;lbImg.style.opacity=''},180)}
