@@ -44,7 +44,12 @@ body.cur.moved #cursor{display:block}
 .sub a:hover{color:var(--ink)}
 #memoBody{left:auto;right:0;width:260px;gap:0;font-size:var(--fs);line-height:1.7;white-space:normal}
 #memoBody p{margin:0}
-#memoBody a{display:inline;font-size:inherit;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+#memoBody a {
+  display: inline;
+  font-size: inherit;
+  color: inherit;
+  text-decoration: none;
+}
 
 /* ===== 메인: 가운데 그림 크게 + 양옆은 얇은 띠 ===== */
 #stage{position:fixed;left:0;right:0;top:34vh;bottom:8vh;user-select:none;-webkit-user-select:none;touch-action:none}
