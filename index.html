@@ -150,7 +150,7 @@ function toWorks(paths){
   [...new Set(items.map(x=>x.year))].sort((a,b)=>b-a).forEach(y=>{
     const ts=[...new Set(items.map(x=>x.type))].sort((p,q)=>{const i=TYPES.indexOf(p.toLowerCase()),j=TYPES.indexOf(q.toLowerCase());return (i<0?99:i)-(j<0?99:j)||nat(p,q)});
     const g=ts.map(t=>items.filter(x=>x.year===y&&x.type===t).sort((a,b)=>nat(a.name,b.name)));
-    for(let i=0;g.some(q=>i<q.length);i++)g.forEach(q=>q[i]&&out.push(q[i]));
+   g.forEach(group => out.push(...group));
   });
   return out;
 }
