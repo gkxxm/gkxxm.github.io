@@ -99,7 +99,7 @@ body.cur.moved #cursor{display:block}
 <nav id="nav">
   <div class="ng"><button class="nl">CONTACT</button>
     <ul class="sub">
-      <li><a href="mailto:gkxxm.archive@gmail.com">gkxxm.archive@gmail.com</a></li>
+      <li><a href="mailto:gkxxm.archive@gmail.com" id="copyEmail">gkxxm.archive@gmail.com</a></li>
       <li><a href="https://open.kakao.com/me/gkxxm" target="_blank" rel="noopener">kakao</a></li>
       <li><a href="https://x.com/_GKXXM" target="_blank" rel="noopener">X</a></li>
     </ul></div>
@@ -383,6 +383,26 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{stage.
   renderMemo();renderYears();build();
   if(N){$('#title').textContent=work(a).title;$('#type').textContent=work(a).type;placeTri()}
 })();
+</script><script>
+  const emailLink = document.getElementById('copyEmail');
+  const emailAddress = 'gkxxm.archive@gmail.com';
+  let emailLabelTimer;
+
+  emailLink.addEventListener('click', async (event) => {
+    event.preventDefault();
+
+    try {
+      await navigator.clipboard.writeText(emailAddress);
+      clearTimeout(emailLabelTimer);
+      emailLink.textContent = 'COPIED!';
+
+      emailLabelTimer = setTimeout(() => {
+        emailLink.textContent = emailAddress;
+      }, 1500);
+    } catch {
+      emailLink.textContent = emailAddress;
+    }
+  });
 </script>
 </body>
 </html>
