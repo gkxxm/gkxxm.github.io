@@ -394,7 +394,7 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{stage.
     try {
       await navigator.clipboard.writeText(emailAddress);
       clearTimeout(emailLabelTimer);
-      emailLink.textContent = 'COPIED!';
+      emailLink.textContent = 'copied!';
 
       emailLabelTimer = setTimeout(() => {
         emailLink.textContent = emailAddress;
